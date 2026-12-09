@@ -1,0 +1,5 @@
+original-vite/public/
+original-vite/dist/
+node_modules/
+__pycache__/
+.env*

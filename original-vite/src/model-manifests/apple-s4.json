@@ -1,0 +1,43 @@
+{
+  "model": "MobileCLIP2-S4",
+  "bytes": 325275453,
+  "sha256": "2aaa64375106bbe0aabc27267ea4ac905aac2340ac4de1b689d4e5ab757a065b",
+  "size": 256,
+  "dimension": 768,
+  "file": "apple-s4/vision-weight-int8.onnx",
+  "precision": "INT8 weights / FP32 computation",
+  "mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+  ],
+  "std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+  ],
+  "outputName": "image_embeddings",
+  "inputs": [
+    [
+      "pixel_values",
+      [
+        "batch_size",
+        3,
+        256,
+        256
+      ]
+    ]
+  ],
+  "outputs": [
+    [
+      "image_embeddings",
+      [
+        "batch_size",
+        768
+      ]
+    ]
+  ],
+  "vocabularyBytes": 9792000,
+  "roundVocabularyBytes": 188496,
+  "exportMetadata": "Workstation paths removed; executable graph and tensors unchanged."
+}

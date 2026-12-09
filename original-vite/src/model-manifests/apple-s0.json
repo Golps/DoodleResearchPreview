@@ -1,0 +1,47 @@
+{
+  "model": "MobileCLIP2-S0",
+  "bytes": 12386200,
+  "sha256": "7702081eb89cbcb0b56135a260b5dc5b45770dbdf592adabbbb455d970dd546b",
+  "size": 256,
+  "dimension": 512,
+  "file": "apple-s0/vision-weight-int8.onnx",
+  "precision": "INT8 weights / FP32 computation",
+  "mean": [
+    0,
+    0,
+    0
+  ],
+  "std": [
+    1,
+    1,
+    1
+  ],
+  "outputName": "image_embeddings",
+  "inputs": [
+    [
+      "pixel_values",
+      [
+        "batch_size",
+        3,
+        256,
+        256
+      ]
+    ]
+  ],
+  "outputs": [
+    [
+      "image_embeddings",
+      [
+        "batch_size",
+        512
+      ]
+    ]
+  ],
+  "source": {
+    "repository": "RuteNL/MobileCLIP2-S0-OpenCLIP-ONNX",
+    "revision": "2a4361b87cd76f8493625cc31f36031ee9d52110"
+  },
+  "vocabularyBytes": 6528000,
+  "roundVocabularyBytes": 125664,
+  "exportMetadata": "Workstation paths removed; executable graph and tensors unchanged."
+}
