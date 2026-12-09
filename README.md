@@ -9,7 +9,7 @@ The compiled assets and models remain in public Git history. This branch does no
 
 ## Rebuild the original Vite project
 
-From this branch in a normal clone (or fetch `main` if you cloned only this branch):
+Use a normal (non-shallow) clone that includes `main` and `source`. Downloading the `source` branch as a ZIP does not include the required public build history. Start on the `source` branch:
 
 ```sh
 git fetch origin main
@@ -19,11 +19,12 @@ cd original-vite
 python3 restore-assets.py "$assets_dir"  # Python 3.9+
 npm ci
 npm run typecheck
-DOODLE_BASE=/DoodleResearchPreview/ DOODLE_PAGES=1 npm run build
-npm start
+unset DOODLE_BASE DOODLE_OUT DOODLE_PAGES
+npm run build
+npm start -- --host 127.0.0.1
 ```
 
-This reads the original public build's split assets, verifies their hashes, and reconstructs the Vite inputs locally. For the latest live version, use the patch workflow below instead.
+Open `http://127.0.0.1:5173/` after starting the server. This reads the original public build's split assets, verifies their hashes, and reconstructs the Vite inputs locally. If you need an export for the original Pages URL prefix, build it separately with `DOODLE_BASE=/DoodleResearchPreview/ DOODLE_PAGES=1 npm run build`; the local preview above serves at `/`. For the latest live version, use the patch workflow below instead.
 
 ## Replay the November 12 release
 
