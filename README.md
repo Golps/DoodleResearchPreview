@@ -44,7 +44,7 @@ Address options, mostly for testing:
 - `?all=1` loads every model even if earlier crashes switched this tab to one model at a time.
 - `?single=1` loads one model at a time; switch by tapping a bot.
 - `?ask=1` loads only S0 on a phone until you tap another bot.
-- `?mem=1` shows how much memory the models use. After a crash, it also shows what the page was doing when it stopped.
+- `?mem=1` shows WebAssembly heap capacity and graphics allocations. It leaves out JavaScript buffers such as downloaded runtime bytes and word banks. After a crash, it also shows what the page was doing when it stopped.
 - `?cpu=none` puts a phone's bots back on the graphics chip, and `?cpu=s3,s4` moves the listed models to the processor on a computer.
 - `?s4=1` brings S4 back on a phone or tablet, for testing only.
 - `?lanes=0` runs a phone's four bots one after another in a single background worker instead of two.
@@ -53,7 +53,7 @@ Address options, mostly for testing:
 
 If the browser resets its graphics memory, the bots restart from the copy saved on your device and your drawing is redrawn. If the page reloads twice while models are loading, that tab switches to one model at a time.
 
-Bots don't repeat a word within a round. If you pause for about two seconds, each bot may offer up to two runner-up words that scored close to its first pick.
+Bots don't repeat a word within a round. If you pause for about two seconds, each bot may offer up to two runner-up words that scored close to its first pick. When the drawing is unchanged and no saved top-ten match can win, bots running on the processor can reuse their last rankings. Reused guesses keep the original timing in Testing and add no new measurements. **Check drawing** always requests a fresh look.
 
 ## Five views of the same sketch
 
@@ -97,6 +97,7 @@ Getting all five models to run together on an iPhone turned out to be the hardes
 
 - **Safari gives each tab much less memory than the phone has.** Apple doesn't publish the number, and going over it closes the tab without warning. All five models together need about 620 MB, which was too much. S4 alone is more than half of that, so phones and tablets leave it out. It still runs on computers.
 - **Safari's graphics chip support for this kind of work is still young.** Even with S4 gone and memory steady at about 295 MB, Safari kept crashing in the middle of a guess on the graphics chip. Other developers have reported the same thing ([onnxruntime#27584](https://github.com/microsoft/onnxruntime/issues/27584)). So on phones and tablets, the bots run on the processor instead. It's slower, but it hasn't crashed in our testing so far.
+- **Startup and Free Play use extra memory.** Each phone worker can release about 27.4 MiB of startup data after its first successful warm-up. Returning to Rounds or Home for 15 seconds frees the full Free Play word banks, about 35.4 MiB across the four phone models. The smaller Rounds banks stay ready. Opening Free Play again may take a moment while the words reload. These sizes describe the buffers themselves. Safari decides when to reclaim memory.
 - **The bots take a short break every so often.** On phones, after about 120 guesses the bots restart between rounds and reload from the copy saved on the phone. That clears out anything that builds up over a long session.
 - **Smaller models were tried and rejected.** Shrinking S4 to 4-bit would have saved memory, but it changed S4's top guess on about 1 in 10 Free Play drawings. For a preview about comparing Apple's models, keeping their answers faithful mattered more.
 
