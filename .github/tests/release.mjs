@@ -1,6 +1,7 @@
 // Run with node --test .github/tests/release.mjs (Node 22+).
 // Exercise the shipped code. The editable Vite archive predates this release.
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -10,7 +11,6 @@ const app = read('assets/app-tFdHIbZ4.js');
 const worker = read('assets/arena.worker-q8test.js');
 const html = read('index.html');
 const manifest = path => JSON.parse(read(path).split('\n')[1]);
-const readout = JSON.parse(read('data/apple-s0-readout.json'));
 
 function section(text, start, end) {
   const i = text.indexOf(start);
@@ -48,34 +48,62 @@ function makeWorker({gpu = false, online = true} = {}) {
   return {context, ask, load};
 }
 
-test('S0 readout matches release, rejects other graphs and respects the switch', async () => {
-  const graph = manifest('models/apple-s0/vision-q8nbits.onnx');
-  const binary = manifest('data/apple-s0-readout.f32');
-  assert.equal(graph.sha256, readout.modelSha256);
-  assert.equal(binary.sha256, readout.sha256);
-  assert.equal(binary.bytes, readout.bytes);
-  assert.ok(app.includes(graph.sha256));
-  const model = {sha256:graph.sha256, dimension:512};
-  const prepare = runInNewContext(
-    section(app, 'async function UE()', 'function BE(') + 'UE', {
-      ic:url => url, Qa:{s0:model},
-      fetch:async () => ({ok:true,json:async () => structuredClone(readout)}),
-      Ih:async () => ({data:new Uint8Array(binary.bytes)})
-    });
-  const reference = await prepare();
-  model.sha256 = 'wrong';
-  await assert.rejects(prepare(), /does not match/);
-  const {ask, load} = makeWorker();
-  await load();
-  await ask('reference', {reference});
-  for (const scope of ['rounds','all']) {
-    await ask('vocabulary', {scope,dimension:512,items:[{label:'cat'}],vectors:new Float32Array(512)});
-    for (const useReferences of [true,false]) {
-      const result = await ask('infer', {pixels:[], scope, useReferences});
-      assert.equal(result.method, scope === 'rounds' && useReferences ? 'Sketch readout' : 'Word matches');
-      assert.equal(result.ranked[0][0].label, 'cat');
+const prepareAssist = (key, model, meta, data) => runInNewContext(
+  section(app, 'async function UE(n)', 'function BE(') + 'UE', {
+    ic:url => url, Qa:{[key]:model}, Float32Array, Int8Array,
+    fetch:async () => ({ok:true,json:async () => structuredClone(meta)}),
+    Ih:async () => ({data})
+  })(key);
+
+test('every doodle assist matches its shipped graph and rejects any other', async () => {
+  for(const key of ['s0','s2','b','s3','s4']) {
+    const graph = manifest(`models/apple-${key}/vision-q8nbits.onnx`);
+    const meta = JSON.parse(read(`data/apple-${key}-doodle.json`));
+    const data = new Uint8Array(readFileSync(new URL('../..' + meta.binary, import.meta.url)));
+    assert.equal(meta.modelSha256, graph.sha256);
+    assert.equal(createHash('sha256').update(data).digest('hex'), meta.sha256);
+    assert.equal(data.length, meta.bytes);
+    assert.ok(app.includes(graph.sha256));
+    const model = {sha256:graph.sha256, dimension:meta.dimension};
+    const assist = await prepareAssist(key, model, meta, data);
+    for(const scope of ['rounds','all']) {
+      const {scales,bias,weights} = assist.scopes[scope];
+      assert.deepEqual([scales.length,bias.length,weights.length],
+        [meta.dimension,meta.dimension,meta.dimension**2]);
+      assert.ok([...scales,...bias].every(Number.isFinite));
     }
+    await assert.rejects(prepareAssist(key, {...model,sha256:'wrong'}, meta, data), /does not match/);
+    await assert.rejects(prepareAssist(key, model, {...meta,bytes:meta.bytes-1}, data), /size differs/);
   }
+});
+
+test('assist corrects features in both modes and respects the switch', async () => {
+  const {ask,load,context} = makeWorker(), n = 512;
+  await load();
+  // Features point at "cat". The correction turns Rounds towards "dog" through
+  // its weights and Free Play towards "cow" through its bias.
+  context.Da = async () => Float32Array.from({length:n},(_,i) => i ? 0 : 7);
+  const layer = () => ({scales:new Float32Array(n).fill(.01),bias:new Float32Array(n),weights:new Int8Array(n*n)});
+  const scopes = {rounds:layer(),all:layer()};
+  scopes.rounds.weights[1*n+0] = 127;
+  scopes.all.bias[2] = 3;
+  const vectors = new Float32Array(3*n);
+  ['cat','dog','cow'].forEach((_,i) => {vectors[i*n+i] = 1});
+  for(const scope of ['rounds','all'])
+    await ask('vocabulary',{scope,dimension:n,items:['cat','dog','cow'].map(label => ({label})),vectors:vectors.slice()});
+  const top = async (scope,useReferences) => {
+    const {ranked,method} = await ask('infer',{pixels:[],scope,useReferences});
+    return [ranked[0][0].label,method];
+  };
+  assert.deepEqual(await top('rounds',true),['cat','Word matches']);
+  const modelSha256 = manifest('models/apple-s0/vision-q8nbits.onnx').sha256;
+  await assert.rejects(ask('reference',{reference:{modelSha256:'wrong',scopes}}),/does not match/);
+  await ask('reference',{reference:{modelSha256,scopes}});
+  assert.deepEqual(await top('rounds',true),['dog','Doodle assist']);
+  assert.deepEqual(await top('all',true),['cow','Doodle assist']);
+  for(const scope of ['rounds','all'])assert.deepEqual(await top(scope,false),['cat','Word matches']);
+  const {ranked:[[first]]} = await ask('infer',{pixels:[],scope:'rounds',useReferences:true});
+  assert.ok(Math.abs(first.score - 1.27/Math.hypot(1,1.27)) < 1e-6, 'Scores stay cosines');
 });
 
 test('a failed runtime download can be retried in place', async () => {

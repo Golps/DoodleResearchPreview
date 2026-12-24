@@ -1,0 +1,19 @@
+{
+ "model": "MobileCLIP2-S0",
+ "modelSha256": "3aaee34381cb30a94d00cc04247a4252e105c2a75f82657a1b2b3447ed8dadee",
+ "dimension": 512,
+ "scopes": [
+  "rounds",
+  "all"
+ ],
+ "encoding": "int8-row-scaled residual, then float32 bias",
+ "binary": "/data/apple-s0-doodle.i8",
+ "bytes": 532480,
+ "sha256": "2f11fd226d0dd453eff0de1cf483622eb8fbba45c5ed9447f635b5c5b79a5e91",
+ "training": {
+  "source": "Google Quick, Draw! (CC BY 4.0)",
+  "categories": 345,
+  "images": 6900,
+  "note": "Half finished drawings, half partial"
+ }
+}
