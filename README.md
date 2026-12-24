@@ -89,13 +89,13 @@ We measured first guesses on finished Quick, Draw! sketches that were not used f
 
 | Model | Free Play, words left out of training | Free Play, trained words | Rounds |
 | :--- | :---: | :---: | :---: |
-| **S0** | 9% → 21% | 10% → 31% | 56% → 69% |
-| **S2** | 10% → 26% | 10% → 33% | 46% → 65% |
-| **B** | 11% → 29% | 12% → 36% | 48% → 66% |
-| **S3** | 11% → 30% | 11% → 38% | 48% → 68% |
-| **S4** | 14% → 33% | 14% → 41% | 54% → 71% |
+| **S0** | 9% → 21% | 9% → 30% | 36% → 65% |
+| **S2** | 10% → 26% | 10% → 32% | 41% → 61% |
+| **B** | 11% → 29% | 11% → 35% | 42% → 61% |
+| **S3** | 11% → 30% | 11% → 37% | 43% → 63% |
+| **S4** | 14% → 33% | 14% → 40% | 49% → 65% |
 
-The first column matters most for Free Play. Each word there was scored by a version of the assist that had never seen a sketch of it, so the gain is not memorized answers. S0’s earlier Rounds figure includes the S0-only assist it had before; the others had none. On 803 emoji and icon line drawings covering 595 words outside the training categories, first guesses rose from 30–41% to 36–49%.
+The first column matters most for Free Play. Each word there was scored by a version of the assist that had never seen a sketch of it, so the gain is not memorized answers. That column was measured before the last 775 words were added, which lowered the trained-word figures by about one point; the other two columns use the current word lists. Rounds figures without the assist are the plain word matches. On 803 emoji and icon line drawings covering 595 words outside the training categories, first guesses rose from 30–41% to 36–49%.
 
 These are results from one style of drawing on a test machine, not a promise for every doodle. Most first guesses in Free Play are still wrong, and unfinished sketches are much harder than finished ones.
 
