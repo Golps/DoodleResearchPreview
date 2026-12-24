@@ -36,7 +36,7 @@ What makes it a useful test bed for Apple's models:
 2. In **Rounds**, draw the familiar word shown above the canvas. The 60-second timer starts with your first stroke. **Clear** erases the drawing without restarting the round.
 3. In **Free Play**, type and select a subject from the broader word bank, choose **Next**, and draw it. Synonyms share answer groups where configured.
 4. A matching guess highlights the answer and ends the round immediately. Choose **Next** to continue.
-5. Open **Settings → Testing** to compare model results against a captured drawing. The image, drawing revision, latency and ranked matches are kept together. Use the S0 sketch-assist switch for a comparison without that additional readout.
+5. Open **Settings → Testing** to compare model results against a captured drawing. The image, drawing revision, latency and ranked matches are kept together. Turn off **Doodle assist** to compare Apple’s models on their own.
 
 On phones and tablets, **S0 loads first** so you can start drawing right away, and S2, B and S3 follow on their own. The first visit downloads about 280 MB, so use Wi‑Fi. S4 is left out on phones and tablets, and the other four run on the phone's processor rather than its graphics chip. See [Why phones work differently](#why-phones-work-differently). On a computer, all five run on the graphics chip and load in order, and the next model downloads in the background while the current one gets ready.
 
@@ -59,7 +59,7 @@ Bots don't repeat a word within a round. If you pause for about two seconds, eac
 
 | Model | What it adds to the comparison |
 | :--- | :--- |
-| **S0** | The smallest encoder and recommended starting point on phones. Optional sketch assistance in Rounds. |
+| **S0** | The smallest encoder and recommended starting point on phones. |
 | **S2** | A larger efficient encoder to compare with S0. |
 | **B** | A base vision transformer with a different architecture from the S-series. |
 | **S3** | A larger efficient encoder with a wider embedding representation. |
@@ -77,9 +77,27 @@ The current word bank contains **14,507 recognition concepts**, **8,909 configur
 
 Each model independently compares the drawing with its matching text representations. Similarity scores describe relative matches; **they are not probabilities or calibrated confidence estimates**. Bots’ thinking phrases, expressions, and timing are interface animations and do not expose internal reasoning.
 
-S0’s optional assistance uses a project-fitted sketch readout over frozen Apple features. It is enabled in Rounds by default once the readout loads. Testing shows whether assistance is available and which method produced each result. Disable it in Testing to compare native image–text matching. The other models use image–text matching, and Free Play uses the broad word bank.
+By default, every bot uses **Doodle assist**: a small correction, trained on sketches, that sits between Apple’s image encoder and the word list. Testing shows which method produced each result, and the switch there turns the assist off for all bots. See [Doodle assist](#doodle-assist).
 
 This preview supports exploration of sketch-based retrieval, interactive learning, and creative interfaces. Game outcomes alone do not validate those applications or establish a scientific ranking of the models.
+
+### Doodle assist
+
+These models learned from images and captions collected from the web, so a rough sketch lands a little off target. Doodle assist learns that offset once per model and corrects it before the drawing is compared with the words. It adds 0.5 to 1.2 MB per model and one small matrix multiplication per guess. Apple’s encoders and the word lists are untouched.
+
+We measured first guesses on finished Quick, Draw! sketches that were not used for training:
+
+| Model | Free Play, words left out of training | Free Play, trained words | Rounds |
+| :--- | :---: | :---: | :---: |
+| **S0** | 9% → 21% | 10% → 31% | 56% → 69% |
+| **S2** | 10% → 26% | 10% → 33% | 46% → 65% |
+| **B** | 11% → 29% | 12% → 36% | 48% → 66% |
+| **S3** | 11% → 30% | 11% → 38% | 48% → 68% |
+| **S4** | 14% → 33% | 14% → 41% | 54% → 71% |
+
+The first column matters most for Free Play. Each word there was scored by a version of the assist that had never seen a sketch of it, so the gain is not memorized answers. S0’s earlier Rounds figure includes the S0-only assist it had before; the others had none. On 803 emoji and icon line drawings covering 595 words outside the training categories, first guesses rose from 30–41% to 36–49%.
+
+These are results from one style of drawing on a test machine, not a promise for every doodle. Most first guesses in Free Play are still wrong, and unfinished sketches are much harder than finished ones.
 
 ## Practical limits
 
@@ -89,7 +107,7 @@ This preview supports exploration of sketch-based retrieval, interactive learnin
 - **Speed on phones:** Running on the processor keeps phones stable but makes the bigger bots slower. B and S3 can take a second or more per guess. To soften that, S3 thinks on one processor core while S0, S2 and B share another, so a full set of guesses arrives sooner than if the four took turns.
 - **Recognition:** Unfinished drawings, unusual concepts, handwriting, abstraction, and ambiguous shapes can produce incorrect guesses. Recognition is limited to the prepared vocabulary and alias groups.
 - **Sound:** Game effects stop when the page is backgrounded. On iPhone, Silent mode may mute them. The preview does not promise to bypass Silent mode without system media controls.
-- **Measurement:** This is an exploratory research interface, not a calibrated benchmark. The README animation demonstrates one successful round with sketch assistance; it is not representative performance evidence.
+- **Measurement:** This is an exploratory research interface, not a calibrated benchmark. The README animation demonstrates one successful round with the earlier S0-only sketch assistance; it is not representative performance evidence.
 
 ## Why phones work differently
 
