@@ -81,6 +81,24 @@ By default, every bot uses **Doodle assist**: a small correction, trained on ske
 
 This preview supports exploration of sketch-based retrieval, interactive learning, and creative interfaces. Game outcomes alone do not validate those applications or establish a scientific ranking of the models.
 
+### Doodle assist
+
+These models learned from images and captions collected from the web, so a rough sketch lands a little off target. Doodle assist learns that offset once per model and corrects it before the drawing is compared with the words. It adds 0.5 to 1.2 MB per model and one small matrix multiplication per guess. Apple’s encoders and the word lists are untouched.
+
+We measured first guesses on finished Quick, Draw! sketches that were not used for training:
+
+| Model | Free Play, words left out of training | Free Play, trained words | Rounds |
+| :--- | :---: | :---: | :---: |
+| **S0** | 9% → 21% | 10% → 31% | 56% → 69% |
+| **S2** | 10% → 26% | 10% → 33% | 46% → 65% |
+| **B** | 11% → 29% | 12% → 36% | 48% → 66% |
+| **S3** | 11% → 30% | 11% → 38% | 48% → 68% |
+| **S4** | 14% → 33% | 14% → 41% | 54% → 71% |
+
+The first column matters most for Free Play. Each word there was scored by a version of the assist that had never seen a sketch of it, so the gain is not memorized answers. S0’s earlier Rounds figure includes the S0-only assist it had before; the others had none. On 803 emoji and icon line drawings covering 595 words outside the training categories, first guesses rose from 30–41% to 36–49%.
+
+These are results from one style of drawing on a test machine, not a promise for every doodle. Most first guesses in Free Play are still wrong, and unfinished sketches are much harder than finished ones.
+
 ## Practical limits
 
 - **Memory:** Model weights stay in 8-bit form while running, the smallest size that gives the same answers as the original models. On a computer, all five use roughly 0.6 to 0.9 GB, almost all of it graphics memory. On phones, the four bots use roughly 390 MB. Safari may still reload the page on a device that's short on memory.
