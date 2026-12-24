@@ -28,7 +28,7 @@ What makes it a useful test bed for Apple's models:
 - **Five sizes side by side.** Each bot checks the drawing as it develops. Busy bots may skip updates. In Testing, compare matching revision numbers to see how different models handled the same drawing.
 - **Unfinished drawings.** The bots guess while you draw, not only at the end. That shows how each model handles a few lines, a half-finished outline, and a sketch that turns into something else halfway through.
 - **A real device, not a lab.** Everything runs in an ordinary browser tab, so the preview also shows what these models cost in download size, memory and waiting time on a laptop or a phone.
-- **A large, everyday vocabulary.** Free Play covers 14,507 subjects, from "cat" to "peacock" to "paint roller".
+- **A large, everyday vocabulary.** Free Play covers 14,506 subjects, from "cat" to "peacock" to "paint roller".
 
 ## Start drawing
 
@@ -67,7 +67,7 @@ Bots don't repeat a word within a round. If you pause for about two seconds, eac
 
 These are **MobileCLIP2 image–text models**, not Apple’s Foundation Models framework. Bigger does not guarantee a better result on an individual doodle.
 
-The current word bank contains **14,507 recognition concepts**, **8,909 configured aliases**, and **231 familiar round prompts**. The models rank this prepared vocabulary. They do not generate unrestricted descriptions, and adding a word does not guarantee it will be recognized reliably.
+The current word bank contains **14,506 recognition concepts**, **8,908 configured aliases**, and **231 familiar round prompts**. The models rank this prepared vocabulary. They do not generate unrestricted descriptions, and adding a word does not guarantee it will be recognized reliably.
 
 **The November 2026 word bank update** added 2,507 common, drawable words that were missing, like "peacock", "trophy" and "daisy". The original 12,000 leaned on rare dictionary terms. The new words were encoded with the same Apple text models and matched to the original word vectors, so old and new words sit on the same scale. Every extra word is one more thing a bot can mistake your drawing for, so words that kept stealing first guesses from the right answer were left out. On a test set of 2,760 Quick, Draw! doodles, first guesses dropped by about one percentage point in exchange for the larger vocabulary. That test only covers its 345 categories, so it can't credit the new words themselves.
 

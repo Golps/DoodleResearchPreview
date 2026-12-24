@@ -1,4 +1,4 @@
-import"/DoodleResearchPreview/assets/memhook-q8test.js?v=beb4018576";
+import"/DoodleResearchPreview/assets/memhook-q8test.js?v=515bd21172";
 import*as ort from"/DoodleResearchPreview/runtime/ort-1.31.1/ort.webgpu.bundle.min.mjs";
 // ONNX Runtime Web 1.31.1, 8-bit MatMulNBits models with external weight files, arena/mem-pattern off,
 // runtime wasm in two parts, compressed part caching, next-model prefetch, stale cache cleanup, memory readout.
