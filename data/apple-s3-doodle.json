@@ -9,7 +9,7 @@
  "encoding": "int8-row-scaled residual, then float32 bias",
  "binary": "/data/apple-s3-doodle.i8",
  "bytes": 1191936,
- "sha256": "d01b717d42173afe919ade6f3d532c72f48d5b613ac808195172a6712aeb3816",
+ "sha256": "f93ab74437588b95feaf03bd1b777d849e36163e2cd07d4f5701d95c071b8f04",
  "training": {
   "source": "Google Quick, Draw! (CC BY 4.0)",
   "categories": 345,
